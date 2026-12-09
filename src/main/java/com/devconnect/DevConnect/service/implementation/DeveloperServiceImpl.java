@@ -9,42 +9,29 @@ import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 
-import jakarta.persistence.EntityNotFoundException;
-
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
 
     private final DeveloperRepository developerRepository;
 
-    DeveloperServiceImpl(DeveloperRepository developerRepository) {
+    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
         this.developerRepository = developerRepository;
     }
 
     @Override
     public List<Developer> getAllDevelopers() {
 
-        List<Developer> developers = developerRepository.findAll();
-
-        return developers;
+        return developerRepository.findAll();
     }
 
     @Override
     public Developer getDeveloperByID(Long developerId) {
-        try {
-            Developer developer = developerRepository.getReferenceById(developerId);
-
-            return developer;
-        } catch (EntityNotFoundException e) {
-            e.printStackTrace();
-            return null;
-        }
+        return developerRepository.findById(developerId).orElse(null);
     }
 
     @Override
     public List<Developer> getDevelopersBySkill(String skill) {
-        List<Developer> developers = developerRepository.findDevelopersBySkill(skill);
-
-        return developers;
+        return developerRepository.findDevelopersBySkill(skill);
     }
 
     @Override
@@ -59,7 +46,12 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer replaceDeveloper(Long developerId, Developer newDeveloper) {
-        return null;
+        if (!developerRepository.existsById(developerId)) {
+            return null;
+        }
+
+        newDeveloper.setId(developerId);
+        return developerRepository.save(newDeveloper);
     }
 
     @Override

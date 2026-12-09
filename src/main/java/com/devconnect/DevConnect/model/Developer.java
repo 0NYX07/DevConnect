@@ -24,9 +24,6 @@ import jakarta.persistence.Table;
 @Table(name = "developers")
 public class Developer {
 
-    // @EmbeddedId
-    // private DeveloperId developerId;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "developerId")
@@ -80,7 +77,6 @@ public class Developer {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
     public Developer() {
     }
 
@@ -212,7 +208,6 @@ public class Developer {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
-
     public List<Project> getOwnedProjects() {
         return ownedProjects;
     }
