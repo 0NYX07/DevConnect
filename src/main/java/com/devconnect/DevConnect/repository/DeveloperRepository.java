@@ -10,6 +10,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * DeveloperRepository provides all database operations for Developer entities.
+ *
+ * JpaRepository<Developer, Long> means:
+ *   - Developer: the entity type this repository manages
+ *   - Long: the type of the entity's @Id field
+ *
+ * Spring Data JPA auto-generates the implementation at startup.
+ * We write ZERO SQL for standard CRUD operations.
+ */
 @Repository
 public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
@@ -25,8 +35,8 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
     Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
 
-    @Query(value = "SELECT COUNT(*) FROM developers WHERE email = :email OR phone_number = :phoneNumber", nativeQuery = true)
-    boolean existsByEmailOrPhoneNumber(
-            @Param("email") String email,
-            @Param("phoneNumber") String phoneNumber);
+    @Query(value = "SELECT COUNT(*) FROM developers WHERE " +
+            "email = :email OR phone_number = :phoneNumber", nativeQuery = true)
+    public boolean existsByEmailOrPhoneNumber(@Param("email") String email, @Param("phoneNumber") String phoneNumber);
+
 }

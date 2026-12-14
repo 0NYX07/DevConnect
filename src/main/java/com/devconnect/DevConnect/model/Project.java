@@ -1,26 +1,9 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "projects")
@@ -40,6 +23,7 @@ public class Project {
     @Column(name = "status", nullable = false)
     private ProjectStatus status;
 
+    // Many to One with owners is defined.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     private Developer owner;
@@ -189,7 +173,7 @@ public class Project {
     }
 
     public Long getOwnerId() {
-        return owner == null ? null : owner.getId();
+        return owner == null ? null : owner.getDeveloperId();
     }
 
     public void setOwnerId(Long ownerId) {
@@ -199,7 +183,7 @@ public class Project {
         }
 
         Developer projectOwner = new Developer();
-        projectOwner.setId(ownerId);
+        projectOwner.setDeveloperId(ownerId);
         this.owner = projectOwner;
     }
 

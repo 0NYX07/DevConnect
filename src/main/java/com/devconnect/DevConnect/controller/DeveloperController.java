@@ -1,62 +1,63 @@
 package com.devconnect.DevConnect.controller;
 
+import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.service.DeveloperService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.devconnect.DevConnect.model.Developer;
-import com.devconnect.DevConnect.service.DeveloperService;
-
 @RestController
-@RequestMapping("/api/v1/developer")
+@RequestMapping("/api/v1/developers")
 public class DeveloperController {
 
+    /*
+    Constructor Injection
+     */
     private final DeveloperService developerService;
 
     public DeveloperController(DeveloperService developerService) {
         this.developerService = developerService;
     }
 
-    @GetMapping("/")
-    public ResponseEntity<List<Developer>> getDevelopers() {
-        List<Developer> developers = developerService.getAllDevelopers();
+    @GetMapping
+    public ResponseEntity<List<Developer>> getAllDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
 
-        if (developers == null || developers.isEmpty()) {
+        if(allDevelopers == null || allDevelopers.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
 
-        return ResponseEntity.ok(developers);
+        return ResponseEntity.ok(allDevelopers);
     }
 
+    // Path Variable
     @GetMapping("/{id}")
-    public ResponseEntity<Developer> getDeveloperByID(@PathVariable Long id) {
-        Developer developer = developerService.getDeveloperByID(id);
+    public ResponseEntity<DeveloperResponseDTO> getDeveloperByID(@PathVariable Long id) {
+        DeveloperResponseDTO responseDTO = developerService.getDeveloperByID(id);
 
-        if (developer == null) {
+        if(responseDTO == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(developer);
+
+        return ResponseEntity.ok(responseDTO);
     }
 
     @GetMapping("/search")
     public ResponseEntity<List<Developer>> getDevelopersBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int count) {
+            @RequestParam(defaultValue = "0") int count
+    ) {
+
         List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
 
-        if (developerWithSkills == null || developerWithSkills.isEmpty()) {
+        if(developerWithSkills == null || developerWithSkills.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
 
@@ -64,27 +65,35 @@ public class DeveloperController {
     }
 
     @PostMapping
-    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
-        Developer newDev = developerService.addDeveloper(developer);
-        if (newDev == null) {
+    public ResponseEntity<DeveloperResponseDTO> addDeveloper(@Valid @RequestBody CreateDeveloperRequestDTO request) {
+
+        DeveloperResponseDTO responseDTO = developerService.addDeveloper(request);
+
+        if(responseDTO == null)
+        {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(newDev);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
-        Developer newDev = developerService.replaceDeveloper(id, developer);
 
-        if (newDev == null) {
+        Developer newDeveloper = developerService.replaceDeveloper(id, developer);
+
+        if(newDeveloper == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(newDev);
+
+        return ResponseEntity.ok(newDeveloper);
+
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<Developer> updateDeveloper(@PathVariable("id") Long developerId,
-            @RequestBody Map<String, Object> updatedValues) {
+                                                     @RequestBody Map<String, Object> updatedValues) {
         return ResponseEntity.ok(developerService.updateDeveloper(developerId, updatedValues));
     }
 }
